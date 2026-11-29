@@ -1,0 +1,35 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# Node dependencies & build artifacts
+node_modules/
+dist/
+build/
+
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.py[cod]
+
+# Model weights, checkpoints, training outputs, datasets & logs
+models/
+outputs/
+data/*.jsonl
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.onnx
+*.ckpt
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,120 @@
+services:
+  - type: web
+    name: selfpie-v2-gateway
+    env: node
+    plan: free
+    rootDir: gateway
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_STORE_SERVICE_URL
+        sync: false
+      - key: CATALOG_INVENTORY_SERVICE_URL
+        sync: false
+      - key: ORDER_PAYMENT_SERVICE_URL
+        sync: false
+      - key: REALTIME_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: selfpie-v2-auth-store
+    env: node
+    plan: free
+    rootDir: services/auth-store-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 5001
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SERVICE_SECRET
+        sync: false
+      - key: ENTRANCE_QR_SECRET
+        sync: false
+
+  - type: web
+    name: selfpie-v2-catalog-inventory
+    env: node
+    plan: free
+    rootDir: services/catalog-inventory-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 5002
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SERVICE_SECRET
+        sync: false
+      - key: OCR_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: LORA_OCR_URL
+        value: ""
+
+  - type: web
+    name: selfpie-v2-order-payment
+    env: node
+    plan: free
+    rootDir: services/order-payment-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 5003
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GATE_PASS_SECRET
+        sync: false
+      - key: INTERNAL_SERVICE_SECRET
+        sync: false
+      - key: AUTH_STORE_SERVICE_URL
+        sync: false
+      - key: CATALOG_INVENTORY_SERVICE_URL
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+  - type: web
+    name: selfpie-v2-realtime
+    env: node
+    plan: free
+    rootDir: services/realtime-service
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 5004
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
