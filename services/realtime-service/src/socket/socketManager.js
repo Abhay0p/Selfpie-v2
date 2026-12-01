@@ -58,13 +58,20 @@ export function setupSocketManager(io, eventSubClient) {
   });
 
   if (eventSubClient) {
-    eventSubClient.subscribe(EVENTS_CHANNEL, (err) => {
-      if (err) {
-        console.error('[realtime-service] Failed to subscribe to events channel:', err.message);
-      } else {
-        console.log(`[realtime-service] Subscribed to ${EVENTS_CHANNEL}`);
-      }
-    });
+    const subscribeEvents = () => {
+      eventSubClient.subscribe(EVENTS_CHANNEL, (err) => {
+        if (err) {
+          console.error('[realtime-service] Failed to subscribe to events channel:', err.message);
+        } else {
+          console.log(`[realtime-service] Subscribed to ${EVENTS_CHANNEL}`);
+        }
+      });
+    };
+
+    if (eventSubClient.status === 'ready') {
+      subscribeEvents();
+    }
+    eventSubClient.on('ready', subscribeEvents);
 
     eventSubClient.on('message', (channel, rawMessage) => {
       if (channel !== EVENTS_CHANNEL) return;

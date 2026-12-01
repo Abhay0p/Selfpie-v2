@@ -18,8 +18,10 @@ __pycache__/
 *.py[cod]
 
 # Model weights, checkpoints, training outputs, datasets & logs
-models/
-outputs/
+/models/
+/outputs/
+!services/*/src/models/
+!services/**/src/models/
 data/*.jsonl
 *.safetensors
 *.bin

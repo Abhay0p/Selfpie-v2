@@ -2,34 +2,65 @@ import Redis from 'ioredis';
 
 export const EVENTS_CHANNEL = 'selfpie:events';
 
-export async function createRedisClients() {
-  if (!process.env.REDIS_URL) {
+export function createRedisClients() {
+  const redisUrl = String(process.env.REDIS_URL || '').trim();
+  if (!redisUrl) {
     console.warn('[realtime-service] REDIS_URL not set; running single-instance in-memory mode');
-    return null;
+    return {
+      pubClient: null,
+      subClient: null,
+      eventSubClient: null,
+      getState: () => ({ status: 'disabled', lastError: null }),
+    };
   }
 
-  const pubClient = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 3 });
+  let status = 'connecting';
+  let lastError = null;
+
+  const baseOptions = {
+    maxRetriesPerRequest: 3,
+    enableReadyCheck: true,
+    retryStrategy: (times) => Math.min(times * 1000, 10000),
+  };
+
+  const pubClient = new Redis(redisUrl, baseOptions);
   const subClient = pubClient.duplicate();
   const eventSubClient = pubClient.duplicate();
+
+  const updateReadyState = () => {
+    if (
+      pubClient.status === 'ready' &&
+      subClient.status === 'ready' &&
+      eventSubClient.status === 'ready'
+    ) {
+      status = 'ready';
+      lastError = null;
+    }
+  };
 
   for (const [label, client] of [
     ['pub', pubClient],
     ['adapter-sub', subClient],
     ['events-sub', eventSubClient],
   ]) {
+    client.on('ready', () => {
+      console.log(`[realtime-service] Redis ${label} ready`);
+      updateReadyState();
+    });
+    client.on('close', () => {
+      if (status === 'ready') status = 'connecting';
+    });
     client.on('error', (err) => {
+      status = 'error';
+      lastError = err.message;
       console.error(`[realtime-service] Redis ${label} error:`, err.message);
     });
   }
 
-  await Promise.all([
-    new Promise((resolve) => (pubClient.status === 'ready' ? resolve() : pubClient.once('ready', resolve))),
-    new Promise((resolve) => (subClient.status === 'ready' ? resolve() : subClient.once('ready', resolve))),
-    new Promise((resolve) =>
-      eventSubClient.status === 'ready' ? resolve() : eventSubClient.once('ready', resolve)
-    ),
-  ]);
-
-  console.log('[realtime-service] Connected Redis pub/sub & adapter clients');
-  return { pubClient, subClient, eventSubClient };
+  return {
+    pubClient,
+    subClient,
+    eventSubClient,
+    getState: () => ({ status, lastError }),
+  };
 }
